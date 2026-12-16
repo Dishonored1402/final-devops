@@ -1,0 +1,22 @@
+controller:
+  admin:
+    username: admin
+  serviceType: ClusterIP
+  additionalPlugins:
+    - credentials-binding
+  resources:
+    requests:
+      cpu: 500m
+      memory: 1Gi
+    limits:
+      cpu: "1"
+      memory: 2Gi
+
+persistence:
+  enabled: true
+  storageClass: gp2
+  size: 8Gi
+
+serviceAccountAgent:
+  create: true
+  name: jenkins-agent

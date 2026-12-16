@@ -1,0 +1,4 @@
+apiVersion: v2
+name: argo-apps
+description: Argo CD applications and repositories
+version: 0.1.0

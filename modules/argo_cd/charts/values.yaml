@@ -1,0 +1,7 @@
+repo:
+  url: ""
+app:
+  name: django-app
+  path: charts/django-app
+  branch: final-project
+  namespace: default

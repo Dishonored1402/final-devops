@@ -1,0 +1,59 @@
+pipeline {
+  agent {
+    kubernetes {
+      yaml '''
+apiVersion: v1
+kind: Pod
+spec:
+  serviceAccountName: jenkins-agent
+  containers:
+    - name: kaniko
+      image: gcr.io/kaniko-project/executor:debug
+      command: ["cat"]
+      tty: true
+    - name: git
+      image: alpine/git:latest
+      command: ["cat"]
+      tty: true
+'''
+    }
+  }
+
+  environment {
+    ECR_REPO  = "805370708030.dkr.ecr.eu-central-1.amazonaws.com/django-app"
+    IMAGE_TAG = "${env.BUILD_NUMBER}"
+  }
+
+  stages {
+    stage('Build and push to ECR') {
+      steps {
+        container('kaniko') {
+          sh '''
+            /kaniko/executor \
+              --context=$WORKSPACE/Django \
+              --dockerfile=$WORKSPACE/Django/Dockerfile \
+              --destination=$ECR_REPO:$IMAGE_TAG
+          '''
+        }
+      }
+    }
+
+    stage('Update image tag in chart') {
+      steps {
+        container('git') {
+          withCredentials([usernamePassword(credentialsId: 'github-creds', usernameVariable: 'GIT_USER', passwordVariable: 'GIT_TOKEN')]) {
+            sh '''
+              git config --global --add safe.directory "$WORKSPACE"
+              git config user.email "jenkins@example.com"
+              git config user.name "jenkins"
+              sed -i "s|^  tag:.*|  tag: ${IMAGE_TAG}|" charts/django-app/values.yaml
+              git add charts/django-app/values.yaml
+              git commit -m "update image tag to ${IMAGE_TAG}"
+              git push https://${GIT_USER}:${GIT_TOKEN}@github.com/Dishonored1402/final-devops.git HEAD:final-project
+            '''
+          }
+        }
+      }
+    }
+  }
+}

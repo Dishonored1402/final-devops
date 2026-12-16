@@ -1,0 +1,31 @@
+replicaCount: 2
+
+image:
+  repository: 805370708030.dkr.ecr.eu-central-1.amazonaws.com/django-app
+  tag: 1
+
+service:
+  type: ClusterIP
+  port: 80
+  targetPort: 8000
+
+resources:
+  requests:
+    cpu: 100m
+    memory: 128Mi
+  limits:
+    cpu: 300m
+    memory: 256Mi
+
+hpa:
+  enabled: true
+  minReplicas: 2
+  maxReplicas: 6
+  cpuUtilization: 70
+
+config:
+  DB_HOST: RDS_ENDPOINT
+  DB_PORT: "5432"
+  DB_NAME: appdb
+  DB_USER: dbadmin
+  DB_PASSWORD: FinalProject123
