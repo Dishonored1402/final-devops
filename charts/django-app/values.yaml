@@ -24,7 +24,7 @@ hpa:
   cpuUtilization: 70
 
 config:
-  DB_HOST: RDS_ENDPOINT
+  DB_HOST: final-postgres.c3yoas2a4ogg.eu-central-1.rds.amazonaws.com
   DB_PORT: "5432"
   DB_NAME: appdb
   DB_USER: dbadmin
